@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks Documentation</title>
+
+<style>
+  :root {
+    --bg: #f2f2f2;
+    --white: #ffffff;
+    --border: #e5e5e5;
+    --border-light: #efefef;
+    --text: #111111;
+    --muted: #888888;
+    --muted2: #aaaaaa;
+    --accent: #1B69D4;
+    --accent-hover: #155dbe;
+    --sidebar-w: 280px;
+    --nav-h: 52px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'SF Pro Text', 'SF Pro Display', BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ═══════════════════════════════
+     TOP NAV
+  ═══════════════════════════════ */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    height: var(--nav-h);
+    display: flex; align-items: center;
+    padding: 0 20px;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 8px;
+    margin-right: 28px; cursor: pointer; flex-shrink: 0;
+  }
+  .nav-logo-text {
+    font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.3px;
+  }
+  .nav-links { display: flex; align-items: center; flex: 1; }
+  .nav-link {
+    padding: 5px 11px; font-size: 13px; font-weight: 400;
+    color: var(--text); border-radius: 6px; cursor: pointer;
+    transition: background .12s; white-space: nowrap;
+  }
+  .nav-link:hover { background: rgba(0,0,0,0.05); }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .nav-select {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--white);
+    font-size: 13px; font-weight: 400; color: var(--text); cursor: pointer;
+  }
+  .nav-select svg { width: 10px; height: 10px; color: var(--muted); flex-shrink: 0; }
+  .nav-cta {
+    padding: 6px 14px; background: var(--accent); color: white;
+    border: none; border-radius: 6px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: background .12s; white-space: nowrap;
+    font-family: inherit;
+  }
+  .nav-cta:hover { background: var(--accent-hover); }
+
+  /* ═══════════════════════════════
+     HOME VIEW
+  ═══════════════════════════════ */
+  .home-view {
+    padding-top: var(--nav-h);
+    min-height: 100vh;
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .home-view.exiting { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+  .hero {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 80px 24px 52px;
+    position: relative;
+  }
+  .hero::before {
+    content: ''; position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 55% at 50% 38%,
+      rgba(255, 90, 60, 0.13) 0%,
+      rgba(200, 130, 255, 0.09) 42%,
+      rgba(242, 242, 242, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero h1 {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    font-size: 32px;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 40px;
+    letter-spacing: 0px;
+    margin-bottom: 20px;
+    color: var(--text); text-align: center;
+    position: relative; z-index: 1;
+  }
+
+  /* ── INPUT CARD ── */
+  .input-card {
+    width: 100%; max-width: 740px;
+    background: var(--white);
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    padding: 18px 20px 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    position: relative; z-index: 1;
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .input-card:focus-within {
+    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    border-color: #d0d0d0;
+  }
+  .input-card textarea {
+    width: 100%; background: transparent; border: none; outline: none;
+    font-family: inherit; font-size: 15px; font-weight: 400;
+    color: var(--text); resize: none;
+    min-height: 28px; max-height: 120px; line-height: 1.5;
+  }
+  .input-card textarea::placeholder { color: #b0b0b0; }
+
+  .input-footer {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-top: 10px;
+  }
+  .input-modes { display: flex; align-items: center; gap: 8px; }
+
+  /* Joined Search/Ask pill */
+  .mode-pill {
+    display: flex; align-items: center;
+    background: #f0f0f0; border-radius: 20px;
+    padding: 2px;
+  }
+  .mode-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: 18px;
+    font-size: 13px; font-weight: 400; color: #444;
+    cursor: pointer; border: none;
+    transition: all .12s; background: transparent; font-family: inherit;
+  }
+  .mode-btn:hover { background: #e4e4e4; color: var(--text); }
+  .mode-btn.active { background: var(--white); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.10); }
+  .mode-btn svg { width: 13px; height: 13px; color: #555; }
+
+  /* Standalone @ and + buttons */
+  .input-icon-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: transparent; border: none; cursor: pointer;
+    font-size: 15px; color: #888; font-family: inherit;
+    transition: background .12s, color .12s;
+  }
+  .input-icon-btn:hover { background: #f0f0f0; color: var(--text); }
+
+  .send-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #f0f0f0; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .12s, transform .1s; flex-shrink: 0;
+  }
+  .send-btn:hover { background: #e4e4e4; }
+  .send-btn:active { transform: scale(.92); }
+  .send-btn svg { width: 14px; height: 14px; }
+
+  /* ── CATEGORY PILLS ── */
+  .category-pills {
+    display: flex; gap: 8px; margin-top: 18px;
+    flex-wrap: wrap; justify-content: center; position: relative; z-index: 1;
+  }
+  .pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 13px;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 12.5px; font-weight: 400;
+    color: var(--text); cursor: pointer; transition: all .12s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .pill:hover { border-color: #c8c8c8; background: #fafafa; }
+  .pill svg { width: 13px; height: 13px; color: var(--muted); }
+
+  /* ── CONTENT SECTIONS ── */
+  .content { max-width: 1120px; margin: 0 auto; padding: 0 28px 80px; }
+  .section { margin-bottom: 44px; }
+  .section-header { display: flex; align-items: center; gap: 5px; margin-bottom: 14px; }
+  .section-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .section-arrow { color: var(--muted); font-size: 16px; cursor: pointer; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 20px 18px; cursor: pointer;
+    transition: all .18s; min-height: 150px;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { border-color: #d0d0d0; box-shadow: 0 3px 12px rgba(0,0,0,0.06); transform: translateY(-1px); }
+  .card-icon { margin-bottom: 14px; flex-shrink: 0; }
+  .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; color: var(--text); }
+  .card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; font-weight: 400; flex: 1; }
+  .card-link {
+    font-size: 12.5px; font-weight: 500; color: var(--accent);
+    margin-top: 14px; cursor: pointer; transition: color .12s;
+  }
+  .card-link:hover { color: var(--accent-hover); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+  .topic-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; background: var(--white);
+    border: 1px solid var(--border); border-radius: 8px;
+    cursor: pointer; transition: all .18s; margin-bottom: 7px;
+  }
+  .topic-card:hover { border-color: #d0d0d0; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .topic-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: #f5f5f5; display: flex; align-items: center;
+    justify-content: center; font-size: 17px; flex-shrink: 0;
+  }
+  .topic-info h4 { font-size: 13px; font-weight: 500; margin-bottom: 2px; color: var(--text); }
+  .topic-info p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  .news-item {
+    padding: 12px 14px; background: var(--white);
+    border: 1px solid var(--border); border-radius: 8px;
+    cursor: pointer; transition: all .18s; margin-bottom: 7px;
+  }
+  .news-item:hover { border-color: #d0d0d0; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .news-tag {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 4px;
+  }
+  .news-item h4 { font-size: 13px; font-weight: 500; line-height: 1.3; margin-bottom: 3px; }
+  .news-item p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* ═══ SIGNUP VIEW ═══ */
+  .signup-view {
+    position: fixed; inset: 0; z-index: 300;
+    display: flex;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  .signup-view.visible { opacity: 1; pointer-events: all; }
+
+  .signup-left {
+    width: 47%; background: #0e1f2b;
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px 48px;
+  }
+  .signup-left-inner { max-width: 420px; }
+  .signup-left h1 {
+    font-size: 28px; font-weight: 700; color: #fff;
+    line-height: 1.25; margin-bottom: 12px;
+  }
+  .signup-sub { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 32px; }
+  .signup-checklist { list-style: none; padding: 0; margin: 0 0 40px; }
+  .signup-checklist li {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 15px; color: #d0dde8; margin-bottom: 16px; line-height: 1.4;
+  }
+  .signup-check { color: #3ecf6e; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .signup-trusted-label { font-size: 12px; color: #7a9ab0; margin-bottom: 14px; font-weight: 500; letter-spacing: 0.3px; }
+  .signup-logos { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .signup-logo-text { color: #fff; opacity: 0.7; }
+
+  .signup-right {
+    flex: 1; background: #f2f2f2;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 40px 24px;
+  }
+  .signup-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 32px; height: 32px; border-radius: 8px;
+    background: transparent; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #666; transition: background .12s, color .12s;
+  }
+  .signup-close:hover { background: #e5e5e5; color: #111; }
+  .signup-close svg { width: 17px; height: 17px; }
+
+  .signup-form-wrap { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .signup-logo { display: flex; align-items: center; gap: 9px; }
+  .signup-logo span { font-size: 20px; font-weight: 700; color: #111; letter-spacing: -0.3px; }
+
+  .signup-card {
+    width: 100%; background: #fff;
+    border: 1px solid #e0e0e0; border-radius: 14px;
+    padding: 32px 28px; box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  }
+  .signup-card h2 { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .signup-tagline { font-size: 13.5px; color: #666; text-align: center; margin-bottom: 22px; }
+
+  .signup-social-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 10px 16px; border: 1px solid #d8d8d8; border-radius: 8px;
+    background: #fff; font-size: 14px; font-weight: 500; color: #111;
+    cursor: pointer; font-family: inherit; margin-bottom: 10px;
+    transition: background .12s, border-color .12s;
+  }
+  .signup-social-btn:last-of-type { margin-bottom: 0; }
+  .signup-social-btn:hover { background: #fafafa; border-color: #c0c0c0; }
+
+  .signup-or {
+    display: flex; align-items: center; gap: 12px;
+    color: #aaa; font-size: 13px; margin: 14px 0;
+  }
+  .signup-or::before, .signup-or::after {
+    content: ''; flex: 1; height: 1px; background: #e5e5e5;
+  }
+
+  .signup-input {
+    width: 100%; padding: 10px 14px; font-size: 14px;
+    border: 1px solid #d8d8d8; border-radius: 8px;
+    font-family: inherit; color: #111; outline: none;
+    transition: border-color .15s; box-sizing: border-box;
+  }
+  .signup-input:focus { border-color: #1B69D4; }
+  .signup-input::placeholder { color: #aaa; }
+
+  .signup-legal {
+    font-size: 12px; color: #888; line-height: 1.5;
+    margin: 12px 0;
+  }
+  .signup-submit {
+    width: 100%; padding: 11px 16px;
+    background: #1B69D4; color: #fff;
+    border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: background .12s;
+  }
+  .signup-submit:hover { background: #1558b8; }
+  .signup-login { font-size: 13.5px; color: #555; }
+  .recent-questions {
+    max-width: 740px; margin: 0 auto; padding: 8px 24px 0;
+    width: 100%;
+  }
+  .recent-list { display: flex; flex-direction: column; }
+  .recent-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 4px; cursor: pointer;
+    border-bottom: 1px solid #efefef;
+    transition: background .12s;
+  }
+  .recent-item:last-child { border-bottom: none; }
+  .recent-item:hover { background: #fafafa; }
+  .recent-icon { flex-shrink: 0; color: #aaa; }
+  .recent-icon svg { width: 18px; height: 18px; display: block; }
+  .recent-text { font-size: 15px; font-weight: 400; color: #333; line-height: 1.4; }
+
+  /* ═══════════════════════════════
+     CHAT VIEW  — matches Figma exactly
+  ═══════════════════════════════ */
+  .chat-view {
+    position: fixed; inset: 0;
+    background: var(--white);
+    display: flex; flex-direction: column;
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease; z-index: 200;
+  }
+  .chat-view.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+
+  /* Chat top bar — just logo + X */
+  .chat-topbar {
+    height: var(--nav-h); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+  }
+  .chat-topbar-logo { display: flex; align-items: center; gap: 8px; }
+  .chat-topbar-logo span { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.2px; }
+  .close-btn {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--muted); transition: all .12s;
+    background: transparent; border: none; font-family: inherit;
+  }
+  .close-btn:hover { background: #f2f2f2; color: var(--text); }
+  .close-btn svg { width: 16px; height: 16px; }
+
+  /* Chat body */
+  .chat-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .chat-sidebar {
+    width: var(--sidebar-w); min-width: var(--sidebar-w);
+    background: var(--white); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateX(calc(-1 * var(--sidebar-w)));
+    transition: transform .3s ease;
+  }
+  .chat-sidebar.visible { transform: translateX(0); }
+
+  .sidebar-top { padding: 14px 14px 10px; flex-shrink: 0; }
+
+  .new-chat-btn {
+    width: 100%; padding: 8px 14px;
+    background: var(--accent); color: white;
+    border: none; border-radius: 8px;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; text-align: left; transition: background .12s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .new-chat-btn:hover { background: var(--accent-hover); }
+  .new-chat-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .sidebar-list { flex: 1; overflow-y: auto; padding: 6px 8px 12px; }
+  .sidebar-list::-webkit-scrollbar { width: 3px; }
+  .sidebar-list::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 2px; }
+
+  .sidebar-item {
+    padding: 9px 10px; border-radius: 6px;
+    cursor: pointer; transition: background .12s;
+    margin-bottom: 1px;
+  }
+  .sidebar-item:hover { background: #f5f5f5; }
+  .sidebar-item.active { background: #f0f0f0; }
+
+  .sidebar-item-q {
+    font-size: 13px; font-weight: 400; color: var(--text);
+    line-height: 1.35; margin-bottom: 3px;
+    overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .sidebar-item.active .sidebar-item-q { font-weight: 500; }
+  .sidebar-item-date { font-size: 11px; color: var(--muted2); }
+
+  /* ── CHAT MAIN ── */
+  .chat-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--white); }
+
+  .chat-messages { flex: 1; overflow-y: auto; padding: 32px 0; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: #e5e5e5; border-radius: 2px; }
+
+  .msgs-inner { max-width: 780px; margin: 0 auto; padding: 0 32px; display: flex; flex-direction: column; gap: 24px; }
+
+  /* User bubble — top right, light pill */
+  .msg-user-wrap { display: flex; justify-content: flex-end; }
+  .msg-user {
+    background: #f2f2f2; border-radius: 18px 18px 4px 18px;
+    padding: 10px 16px; max-width: 480px;
+    font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--text);
+  }
+
+  /* AI response */
+  .msg-ai { display: flex; gap: 14px; align-items: flex-start; }
+  .ai-badge {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: #f2f2f2; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0; font-family: inherit;
+  }
+  .ai-content { flex: 1; min-width: 0; }
+
+  /* Answer typography — ChatGPT-style */
+  .ai-content .answer { font-size: 14.5px; line-height: 1.7; color: #0d0d0d; }
+  .ai-content .answer p { margin-bottom: 14px; }
+  .ai-content .answer p:last-child { margin-bottom: 0; }
+
+  /* h2 — teal highlight like ChatGPT */
+  .ai-content .answer h2 {
+    font-size: 20px; font-weight: 700; color: #0d0d0d;
+    margin: 28px 0 10px; line-height: 1.25;
+    background: #e0f5f5; display: inline;
+    padding: 1px 0; border-radius: 2px;
+  }
+  .ai-content .answer h2-wrap { margin: 28px 0 10px; }
+
+  /* h3 — bold, no background */
+  .ai-content .answer h3 {
+    font-size: 15px; font-weight: 700; margin: 24px 0 8px;
+    color: #0d0d0d; line-height: 1.3;
+  }
+  .ai-content .answer h3:first-child { margin-top: 0; }
+
+  .ai-content .answer ol { margin: 8px 0 16px 0; padding-left: 0; list-style: none; counter-reset: ol-counter; }
+  .ai-content .answer ol li {
+    font-size: 14.5px; line-height: 1.65; margin-bottom: 8px; color: #0d0d0d;
+    display: flex; gap: 10px; counter-increment: ol-counter;
+  }
+  .ai-content .answer ol li::before {
+    content: counter(ol-counter) ".";
+    font-weight: 600; color: var(--accent); flex-shrink: 0; min-width: 18px;
+  }
+  .ai-content .answer ol li:last-child { margin-bottom: 0; }
+
+  .ai-content .answer ul { margin: 8px 0 14px 18px; padding: 0; list-style: disc; }
+  .ai-content .answer ul li { font-size: 14.5px; line-height: 1.65; margin-bottom: 4px; color: #0d0d0d; }
+
+  .ai-content .answer strong { font-weight: 600; }
+  .ai-content .answer em { font-style: italic; }
+
+  .ai-content .answer code {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 12.5px; background: #f0f0f0;
+    border: 1px solid #e0e0e0; padding: 1px 5px;
+    border-radius: 4px; color: #333;
+  }
+
+  /* Code block with language label + copy button */
+  .code-block {
+    background: #f7f7f8; border: 1px solid #e5e5e5;
+    border-radius: 10px; margin: 14px 0; overflow: hidden;
+  }
+  .code-block-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; border-bottom: 1px solid #e5e5e5;
+  }
+  .code-lang { font-size: 12px; color: #888; font-family: 'SF Mono', monospace; }
+  .copy-btn {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: #888; cursor: pointer;
+    background: none; border: none; font-family: inherit;
+    transition: color .12s; padding: 0;
+  }
+  .copy-btn:hover { color: #333; }
+  .copy-btn svg { width: 13px; height: 13px; }
+  .code-block pre {
+    margin: 0; padding: 14px 16px; overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px; line-height: 1.6; color: #1a1a1a; background: none;
+    border-radius: 0;
+  }
+  /* Syntax colors */
+  .tok-kw { color: #cf222e; }
+  .tok-fn { color: #8250df; }
+  .tok-str { color: #0a3069; }
+  .tok-cm { color: #6e7781; font-style: italic; }
+  .tok-dec { color: #116329; }
+
+  /* Section divider within answers */
+  .answer-section {
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #ebebeb;
+  }
+  .answer-section:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+
+  /* h2 highlight wrapper */
+  .answer-h2 {
+    font-size: 20px; font-weight: 700; color: #0d0d0d;
+    margin: 0 0 12px; line-height: 1.25;
+  }
+  .answer-h2 span {
+    background: none; padding: 0;
+  }
+  .answer-h3 {
+    font-size: 15px; font-weight: 700; color: #0d0d0d;
+    margin: 0 0 10px; line-height: 1.3; display: flex; align-items: center; gap: 7px;
+  }
+
+  /* Action icon row */
+  .msg-action-row {
+    display: flex; align-items: center; gap: 2px;
+    margin-top: 16px; padding-top: 4px;
+  }
+  .msg-action-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: none; cursor: pointer;
+    color: #aaa; transition: color .12s, background .12s;
+  }
+  .msg-action-btn:hover { color: #444; background: #f2f2f2; }
+  .msg-action-btn svg { width: 15px; height: 15px; }
+
+  /* Follow-up suggestion chips */
+  .followup-chips { margin-top: 20px; }
+  .followup-label {
+    font-size: 12px; color: #aaa; font-weight: 400;
+    margin-bottom: 8px; letter-spacing: 0.1px;
+  }
+  .followup-list { display: flex; flex-direction: column; gap: 6px; }
+  .followup-chip {
+    display: inline-flex; align-items: center;
+    padding: 8px 14px; background: var(--white);
+    border: 1px solid #e5e5e5; border-radius: 20px;
+    font-size: 13px; font-weight: 400; color: #333;
+    cursor: pointer; text-align: left; font-family: inherit;
+    transition: border-color .12s, background .12s;
+    width: fit-content;
+  }
+  .followup-chip:hover { border-color: #c0c0c0; background: #fafafa; }
+
+  /* Typing dots */
+  .typing-row { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .typing-dot { width: 6px; height: 6px; background: #ccc; border-radius: 50%; animation: tdot 1.2s ease infinite; }
+  .typing-dot:nth-child(2) { animation-delay: .16s; }
+  .typing-dot:nth-child(3) { animation-delay: .32s; }
+  @keyframes tdot { 0%,100% { opacity:.3; transform:translateY(0); } 50% { opacity:1; transform:translateY(-3px); } }
+
+  /* Bottom input bar */
+  .chat-input-bar {
+    padding: 12px 32px 10px;
+    background: var(--white);
+    flex-shrink: 0;
+  }
+  .chat-input-inner { max-width: 780px; margin: 0 auto; }
+  .chat-input-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+    display: flex; align-items: flex-end; gap: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .chat-input-card:focus-within { box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-color: #d0d0d0; }
+  .chat-input-card textarea {
+    flex: 1; background: transparent; border: none; outline: none;
+    font-family: inherit; font-size: 14px; color: var(--text);
+    resize: none; min-height: 34px; max-height: 100px; line-height: 1.5;
+  }
+  .chat-input-card textarea::placeholder { color: var(--muted2); }
+  .chat-input-card .send-btn { margin-bottom: 1px; }
+
+  .chat-disclaimer {
+    text-align: center; font-size: 11.5px; color: var(--muted2);
+    padding: 6px 0 8px; font-weight: 400;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══ TOP NAV ═══ -->
+  <nav class="topnav">
+    <div class="nav-logo" onclick="showHome()">
+      <svg width="28" height="24" viewBox="0 0 56 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- top flat diamond -->
+        <polygon points="28,0 56,12 28,24 0,12" fill="#FF3621"/>
+        <!-- middle band -->
+        <polygon points="0,18 28,30 56,18 56,24 28,36 0,24" fill="#FF3621"/>
+        <!-- bottom band -->
+        <polygon points="0,30 28,42 56,30 56,36 28,48 0,36" fill="#FF3621" opacity="0.55"/>
+      </svg>
+      <span class="nav-logo-text">databricks</span>
+    </div>
+    <div class="nav-links">
+      <div class="nav-link">Get Started</div>
+      <div class="nav-link">Developers</div>
+      <div class="nav-link">Reference</div>
+      <div class="nav-link">Release Notes</div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-select">AWS <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="nav-select">English <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+      <button class="nav-cta" onclick="showSignup()">Try Databricks</button>
+    </div>
+  </nav>
+
+  <!-- ═══ HOME VIEW ═══ -->
+  <div class="home-view" id="homeView">
+    <div class="hero">
+      <h1>What do you want to learn about?</h1>
+
+      <div class="input-card">
+        <textarea id="homeInput" placeholder="Ask anything..." rows="2" onkeydown="handleHomeKey(event)"></textarea>
+        <div class="input-footer">
+          <div class="input-modes">
+            <div class="mode-pill">
+              <button class="mode-btn active" id="searchBtn" onclick="setMode('search')">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                Search
+              </button>
+              <button class="mode-btn" id="askBtn" onclick="setMode('ask')">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                Ask
+              </button>
+            </div>
+            <button class="input-icon-btn">@</button>
+            <button class="input-icon-btn" style="font-size:18px;font-weight:300;">+</button>
+          </div>
+          <button class="send-btn" onclick="sendFromHome()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="#555" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RECENT QUESTIONS PANEL (shown when Ask is active) -->
+    <div class="recent-questions" id="recentQuestions" style="display:none;">
+      <div class="recent-list" id="recentList">
+        <!-- populated by JS, or show defaults -->
+      </div>
+    </div>
+
+    <div class="content" id="homeContent">
+      <div class="section">
+        <div class="cards-grid">
+          <div class="card" onclick="fillAndSend('Getting started with Databricks')">
+            <div class="card-icon">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#FF3621" stroke-width="1.6"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+            </div>
+            <h3>Getting Started</h3>
+            <p>Learn the basics and set up your first workspace.</p>
+            <div class="card-link" onclick="fillAndSend('Getting started with Databricks')">View docs →</div>
+          </div>
+          <div class="card" onclick="fillAndSend('Data Engineering with Databricks overview')">
+            <div class="card-icon">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#FF3621" stroke-width="1.6"><rect x="6" y="3" width="6" height="6" rx="1"/><rect x="2" y="14" width="6" height="6" rx="1"/><rect x="10" y="14" width="6" height="6" rx="1"/><path d="M9 9v2.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 .5-.5V9"/><path d="M12 11.5V14"/></svg>
+            </div>
+            <h3>Data Engineering</h3>
+            <p>Build scalable data pipelines.</p>
+            <div class="card-link" onclick="fillAndSend('Data Engineering with Databricks overview')">View docs →</div>
+          </div>
+          <div class="card" onclick="fillAndSend('Machine Learning on Databricks')">
+            <div class="card-icon">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#FF3621" stroke-width="1.6"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01M8 12h.01M16 12h.01"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3>Machine Learning</h3>
+            <p>Train and deploy ML models at scale.</p>
+            <div class="card-link" onclick="fillAndSend('Machine Learning on Databricks')">View docs →</div>
+          </div>
+          <div class="card" onclick="fillAndSend('SQL and Analytics on Databricks')">
+            <div class="card-icon">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#FF3621" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 3v6"/><path d="M7 15l2 2 4-4"/></svg>
+            </div>
+            <h3>SQL &amp; Analytics</h3>
+            <p>Query and analyze data with SQL warehouses.</p>
+            <div class="card-link" onclick="fillAndSend('SQL and Analytics on Databricks')">View docs →</div>
+          </div>
+          <div class="card" onclick="fillAndSend('Databricks platform and cloud integrations')">
+            <div class="card-icon">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#FF3621" stroke-width="1.6"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13v4m-2-2 2 2 2-2"/></svg>
+            </div>
+            <h3>Platform &amp; Cloud</h3>
+            <p>Manage infrastructure and cloud integrations.</p>
+            <div class="card-link" onclick="fillAndSend('Databricks platform and cloud integrations')">View docs →</div>
+          </div>
+          <div class="card" onclick="fillAndSend('Security and Governance in Databricks')">
+            <div class="card-icon">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#FF3621" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>Security &amp; Governance</h3>
+            <p>Control access and ensure compliance.</p>
+            <div class="card-link" onclick="fillAndSend('Security and Governance in Databricks')">View docs →</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="section-header">
+            <span class="section-title">Popular topics</span>
+            <span class="section-arrow">›</span>
+          </div>
+          <div class="topic-card" onclick="fillAndSend('What is Delta Live Tables?')">
+            <div class="topic-info"><h4>Delta Live Tables</h4><p>Build reliable batch and streaming data pipelines declaratively.</p></div>
+          </div>
+          <div class="topic-card" onclick="fillAndSend('What is Unity Catalog in Databricks?')">
+            <div class="topic-info"><h4>Unity Catalog</h4><p>Unified governance solution for all your data and AI assets.</p></div>
+          </div>
+          <div class="topic-card" onclick="fillAndSend('How to use Databricks notebooks?')">
+            <div class="topic-info"><h4>Notebooks</h4><p>Collaborative, web-based environment for code and documentation.</p></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-header">
+            <span class="section-title">What's new</span>
+            <span class="section-arrow">›</span>
+          </div>
+          <div class="news-item" onclick="fillAndSend('Tell me about Databricks Apps')">
+            <div class="news-tag">Community Highlight</div>
+            <h4>Explore Apps from the Databricks Community</h4>
+            <p>Browse and deploy apps built by the Databricks community.</p>
+          </div>
+          <div class="news-item" onclick="fillAndSend('What is Lakebase in Databricks?')">
+            <div class="news-tag">New Feature</div>
+            <h4>What is Lakebase?</h4>
+            <p>Fully-managed, PostgreSQL-compatible databases integrated with your Lakehouse.</p>
+          </div>
+          <div class="news-item" onclick="fillAndSend('Databricks serverless compute')">
+            <div class="news-tag">Update</div>
+            <h4>Serverless compute generally available</h4>
+            <p>Run notebooks and workflows without managing clusters.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CHAT VIEW ═══ -->
+  <div class="chat-view" id="chatView">
+
+    <!-- Top bar -->
+    <div class="chat-topbar">
+      <div class="chat-topbar-logo">
+        <img src="https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/dbrx-color.png" alt="Databricks" style="width:20px;height:20px;object-fit:contain;">
+        <span>databricks</span>
+      </div>
+      <button class="close-btn" onclick="showHome()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="chat-body">
+
+      <!-- Sidebar -->
+      <div class="chat-sidebar" id="chatSidebar">
+        <div class="sidebar-top">
+          <button class="new-chat-btn" onclick="startNewChat()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            + New Chat
+          </button>
+        </div>
+        <div class="sidebar-list" id="sidebarList"></div>
+      </div>
+
+      <!-- Main chat -->
+      <div class="chat-main">
+        <div class="chat-messages" id="chatMessages">
+          <div class="msgs-inner" id="msgsInner"></div>
+        </div>
+
+        <div class="chat-input-bar">
+          <div class="chat-input-inner">
+            <div class="chat-input-card">
+              <textarea id="chatInput" placeholder="Ask a question..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+              <button class="send-btn" onclick="sendFromChat()">
+                <svg fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+            <div class="chat-disclaimer">Always review the accuracy of responses.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<script>
+function showSignup() { document.getElementById('signupView').classList.add('visible'); }
+function hideSignup() { document.getElementById('signupView').classList.remove('visible'); }
+
+// ── Mode toggle (Search / Ask) ──
+const DEFAULT_RECENT = [
+  'How do I create a Delta Live Tables pipeline?',
+  'What is Unity Catalog and how do I set it up?',
+  'How do I deploy a machine learning model?',
+  'What SQL warehouse type should I use?',
+  'How does Auto Loader work in Databricks?',
+];
+
+function setMode(mode) {
+  const searchBtn = document.getElementById('searchBtn');
+  const askBtn = document.getElementById('askBtn');
+  const content = document.getElementById('homeContent');
+  const recent = document.getElementById('recentQuestions');
+  if (mode === 'ask') {
+    askBtn.classList.add('active');
+    searchBtn.classList.remove('active');
+    content.style.display = 'none';
+    recent.style.display = 'block';
+    renderRecentQuestions();
+  } else {
+    searchBtn.classList.add('active');
+    askBtn.classList.remove('active');
+    content.style.display = 'block';
+    recent.style.display = 'none';
+  }
+}
+
+function renderRecentQuestions() {
+  const list = document.getElementById('recentList');
+  const historyQs = history.map(h => h.question);
+  const all = [...new Set([...historyQs, ...DEFAULT_RECENT])].slice(0, 6);
+  list.innerHTML = all.map((q, i) => `
+    <div class="recent-item" data-q="${i}" onclick="recentClick(this)">
+      <div class="recent-icon">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.9"/>
+        </svg>
+      </div>
+      <span class="recent-text">${esc(q)}</span>
+    </div>`).join('');
+  // Store questions array on the list element for lookup
+  list._questions = all;
+}
+
+function recentClick(el) {
+  const list = document.getElementById('recentList');
+  const idx = parseInt(el.getAttribute('data-q'));
+  const q = list._questions[idx];
+  if (q) fillAndSend(q);
+}
+
+// ── Shared helpers for action row + followup chips ──
+function actionRow() {
+  return `<div class="msg-action-row">
+    <button class="msg-action-btn" title="Copy"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+    <button class="msg-action-btn" title="Thumbs up"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
+    <button class="msg-action-btn" title="Thumbs down"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/></svg></button>
+    <button class="msg-action-btn" title="Regenerate"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.9"/></svg></button>
+    <button class="msg-action-btn" title="More"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></svg></button>
+  </div>`;
+}
+
+// Store followup questions globally so chips can look them up by index
+let _followupStore = {};
+let _followupCounter = 0;
+
+function followups(chips) {
+  const id = 'fu' + (_followupCounter++);
+  _followupStore[id] = chips;
+  const btns = chips.map((c, i) =>
+    `<button class="followup-chip" data-fu="${id}" data-i="${i}" onclick="chipClick(this)">${c}</button>`
+  ).join('');
+  return `<div class="followup-chips"><div class="followup-label">You might also ask:</div><div class="followup-list">${btns}</div></div>`;
+}
+function chipClick(el) {
+  const chips = _followupStore[el.dataset.fu];
+  if (chips) sendFollowup(chips[parseInt(el.dataset.i)]);
+}
+
+function codeBlock(lang, code) {
+  return `<div class="code-block"><div class="code-block-header"><span class="code-lang">${lang}</span><button class="copy-btn" onclick="copyCode(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy code</button></div><pre><code>${code}</code></pre></div>`;
+}
+
+// ── Responses ──
+const R = {
+  default: `
+    <div class="answer"><p>Here's a quick overview of <strong>getting started with Databricks</strong> and its core architecture.</p></div>
+
+    <div class="answer-section">
+      <div class="answer-h2"><span>What is Databricks?</span></div>
+      <div class="answer">
+        <p>Databricks is a unified data and AI platform built on Apache Spark. It brings together data engineering, machine learning, SQL analytics, and streaming — all in one collaborative workspace on your cloud.</p>
+        <p>There are three things to understand first:</p>
+        <ol>
+          <li><strong>The Lakehouse architecture</strong></li>
+          <li><strong>Workspaces and clusters</strong></li>
+          <li><strong>Unity Catalog for governance</strong></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 1: Log In and Explore Your Workspace</div>
+      <div class="answer">
+        <ol>
+          <li>Go to your Databricks workspace URL (provided by your admin or cloud provider)</li>
+          <li>Sign in with your credentials</li>
+          <li>From the left sidebar, explore <strong>Workspace</strong>, <strong>Compute</strong>, and <strong>Data</strong></li>
+          <li>Create a new notebook via <strong>New → Notebook</strong></li>
+          <li>Attach a cluster and start running code</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ The Lakehouse Architecture</div>
+      <div class="answer">
+        <p>The Databricks Lakehouse combines the flexibility of a data lake with the reliability of a data warehouse, using <strong>Delta Lake</strong> as the storage layer.</p>
+        <ol>
+          <li>Data is stored in open <strong>Parquet format</strong> on S3, ADLS, or GCS</li>
+          <li>Delta Lake adds a transaction log for ACID guarantees</li>
+          <li>Compute (clusters, SQL warehouses) is fully separated from storage</li>
+          <li>Unity Catalog governs access across all assets</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Your First Notebook</div>
+      <div class="answer"><p>Try running this in a Python notebook to verify your cluster is working:</p></div>
+      ${codeBlock('python', `<span class="tok-cm"># Verify your Spark session</span>
+<span class="tok-fn">print</span>(spark.version)
+
+<span class="tok-cm"># Read a sample dataset</span>
+df = spark.read.<span class="tok-fn">format</span>(<span class="tok-str">"csv"</span>) \\
+    .<span class="tok-fn">option</span>(<span class="tok-str">"header"</span>, <span class="tok-str">"true"</span>) \\
+    .<span class="tok-fn">load</span>(<span class="tok-str">"/databricks-datasets/samples/population-vs-price/data_geo.csv"</span>)
+df.<span class="tok-fn">display</span>()`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer">
+        <p>If you'd like, I can also:</p>
+        <ul>
+          <li>Walk you through <strong>creating your first Delta table</strong></li>
+          <li>Explain the difference between <strong>clusters and SQL warehouses</strong></li>
+          <li>Show how to <strong>connect to your cloud storage</strong></li>
+          <li>Help you set up <strong>Unity Catalog</strong></li>
+        </ul>
+        <p>What are you trying to build?</p>
+      </div>
+    </div>
+    ${actionRow()}
+    ${followups(['How do I create a Delta table?', 'What is the difference between a cluster and a SQL warehouse?', 'How do I connect Databricks to S3?', 'How do I set up Unity Catalog?'])}`,
+
+  unity: `
+    <div class="answer"><p>Here's a step-by-step guide to setting up and using <strong>Unity Catalog</strong> in Databricks.</p></div>
+
+    <div class="answer-section">
+      <div class="answer-h2"><span>Set Up Unity Catalog</span></div>
+      <div class="answer">
+        <p>Unity Catalog is Databricks' unified governance solution for all data and AI assets. There are two main parts:</p>
+        <ol>
+          <li><strong>Create a metastore (done by an account admin)</strong></li>
+          <li><strong>Assign it to workspaces and start using it</strong></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 1: Create the Metastore (AWS)</div>
+      <div class="answer">
+        <ol>
+          <li>Create an <strong>S3 bucket</strong> to serve as the metastore root storage</li>
+          <li>Create an <strong>IAM role</strong> with read/write access to that bucket</li>
+          <li>In your Databricks <strong>Account Console</strong>, go to <strong>Data → Create Metastore</strong></li>
+          <li>Enter the metastore name, region, and S3 path</li>
+          <li>Assign the metastore to one or more workspaces</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 2: Create Your First Catalog</div>
+      <div class="answer"><p>All assets in Unity Catalog use a three-level namespace: <code>catalog.schema.table</code>.</p></div>
+      ${codeBlock('sql', `<span class="tok-cm">-- Create a catalog for your team</span>
+<span class="tok-kw">CREATE CATALOG IF NOT EXISTS</span> my_catalog;
+<span class="tok-kw">USE CATALOG</span> my_catalog;
+
+<span class="tok-cm">-- Create a schema</span>
+<span class="tok-kw">CREATE SCHEMA IF NOT EXISTS</span> my_schema;
+
+<span class="tok-cm">-- Grant access to a group</span>
+<span class="tok-kw">GRANT USE CATALOG ON CATALOG</span> my_catalog <span class="tok-kw">TO</span> my_group;
+<span class="tok-kw">GRANT USE SCHEMA ON SCHEMA</span> my_catalog.my_schema <span class="tok-kw">TO</span> my_group;`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Create and Query a Managed Table</div>
+      <div class="answer"><p>Managed tables are the recommended way to store data in Unity Catalog — Databricks handles the storage location automatically.</p></div>
+      ${codeBlock('sql', `<span class="tok-cm">-- Create a managed Delta table</span>
+<span class="tok-kw">CREATE TABLE IF NOT EXISTS</span> my_catalog.my_schema.customers (
+  id       <span class="tok-fn">BIGINT</span>,
+  name     <span class="tok-fn">STRING</span>,
+  email    <span class="tok-fn">STRING</span>,
+  region   <span class="tok-fn">STRING</span>
+) <span class="tok-kw">USING DELTA</span>;
+
+<span class="tok-cm">-- Query it</span>
+<span class="tok-kw">SELECT</span> region, <span class="tok-fn">COUNT</span>(*) <span class="tok-kw">AS</span> customer_count
+<span class="tok-kw">FROM</span> my_catalog.my_schema.customers
+<span class="tok-kw">GROUP BY</span> region
+<span class="tok-kw">ORDER BY</span> customer_count <span class="tok-kw">DESC</span>;`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer">
+        <p>If you'd like, I can also:</p>
+        <ul>
+          <li>Explain <strong>row-level and column-level security</strong> in Unity Catalog</li>
+          <li>Show how to set up <strong>data lineage tracking</strong></li>
+          <li>Walk through <strong>migrating from Hive Metastore</strong></li>
+          <li>Show how to <strong>share data across workspaces</strong> with Delta Sharing</li>
+        </ul>
+        <p>What are you trying to govern?</p>
+      </div>
+    </div>
+    ${actionRow()}
+    ${followups(['How do I set up row-level security in Unity Catalog?', 'How do I migrate from Hive Metastore to Unity Catalog?', 'What is Delta Sharing?', 'How does Unity Catalog data lineage work?'])}`,
+
+  delta: `
+    <div class="answer"><p>Here's a clear, step-by-step guide to creating a <strong>Delta Live Tables (DLT)</strong> pipeline in Databricks.</p></div>
+
+    <div class="answer-section">
+      <div class="answer-h2"><span>Create a Delta Live Tables pipeline</span></div>
+      <div class="answer">
+        <p>There are two main parts:</p>
+        <ol>
+          <li><strong>Create a notebook with DLT code</strong></li>
+          <li><strong>Create and start the pipeline</strong></li>
+        </ol>
+        <p>Read the full article <a href="https://www.databricks.com/discover/pages/getting-started-with-delta-live-tables" target="_blank" style="color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent);">here</a>.</p>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 1: Create a DLT Notebook</div>
+      <div class="answer">
+        <ol>
+          <li>In the left sidebar, click <strong>Workspace</strong></li>
+          <li>Click <strong>Create → Notebook</strong></li>
+          <li>Name it (e.g., <code>dlt_pipeline_example</code>)</li>
+          <li>Choose a default language (Python or SQL)</li>
+          <li>Click <strong>Create</strong></li>
+        </ol>
+        <p>Now add DLT code.</p>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Option A: Python Example</div>
+      <div class="answer"><p>Make sure you use the <code>dlt</code> module.</p></div>
+      ${codeBlock('python', `<span class="tok-kw">import</span> dlt
+<span class="tok-kw">from</span> pyspark.sql.functions <span class="tok-kw">import</span> col
+
+<span class="tok-dec">@dlt.table(</span>
+    <span class="tok-str">comment="Raw data from source"</span>
+<span class="tok-dec">)</span>
+<span class="tok-kw">def</span> <span class="tok-fn">raw_data</span>():
+    <span class="tok-kw">return</span> spark.read.<span class="tok-fn">format</span>(<span class="tok-str">"json"</span>).<span class="tok-fn">load</span>(<span class="tok-str">"/mnt/data/input"</span>)
+
+<span class="tok-dec">@dlt.table(</span>
+    <span class="tok-str">comment="Cleaned data"</span>
+<span class="tok-dec">)</span>
+<span class="tok-kw">def</span> <span class="tok-fn">cleaned_data</span>():
+    <span class="tok-kw">return</span> (
+        dlt.<span class="tok-fn">read</span>(<span class="tok-str">"raw_data"</span>)
+        .<span class="tok-fn">filter</span>(col(<span class="tok-str">"id"</span>).isNotNull())
+    )`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Option B: SQL Example</div>
+      <div class="answer"><p>Use <code>CREATE OR REFRESH</code> syntax to define DLT datasets declaratively.</p></div>
+      ${codeBlock('sql', `<span class="tok-cm">-- Bronze: raw ingest</span>
+<span class="tok-kw">CREATE OR REFRESH STREAMING TABLE</span> raw_events
+<span class="tok-kw">AS SELECT</span> * <span class="tok-kw">FROM</span> <span class="tok-fn">cloud_files</span>(<span class="tok-str">"s3://bucket/events/"</span>, <span class="tok-str">"json"</span>);
+
+<span class="tok-cm">-- Silver: clean and validate</span>
+<span class="tok-kw">CREATE OR REFRESH MATERIALIZED VIEW</span> clean_events (
+  <span class="tok-kw">CONSTRAINT</span> valid_id <span class="tok-kw">EXPECT</span> (event_id <span class="tok-kw">IS NOT NULL</span>) <span class="tok-kw">ON VIOLATION DROP ROW</span>
+) <span class="tok-kw">AS SELECT</span>
+  event_id,
+  <span class="tok-fn">to_timestamp</span>(event_ts) <span class="tok-kw">AS</span> event_time,
+  <span class="tok-fn">upper</span>(event_type) <span class="tok-kw">AS</span> event_type
+<span class="tok-kw">FROM STREAM</span>(raw_events);`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 2: Create the Pipeline</div>
+      <div class="answer">
+        <ol>
+          <li>Go to <strong>Workflows → Delta Live Tables</strong></li>
+          <li>Click <strong>Create Pipeline</strong></li>
+          <li>Set a pipeline name</li>
+          <li>Under <strong>Source code</strong>, select your notebook</li>
+          <li>Choose a <strong>Target schema</strong> in Unity Catalog</li>
+          <li>Select <strong>Development</strong> mode for testing (faster iteration)</li>
+          <li>Click <strong>Start</strong></li>
+        </ol>
+        <p>Your pipeline will run and you can monitor progress in the DLT graph view.</p>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer">
+        <p>If you'd like, I can also:</p>
+        <ul>
+          <li>Show a <strong>medallion (bronze/silver/gold)</strong> DLT example</li>
+          <li>Show how to use <strong>Auto Loader</strong></li>
+          <li>Explain how DLT differs from Jobs</li>
+          <li>Help you design one for your use case</li>
+        </ul>
+        <p>What kind of pipeline are you building?</p>
+      </div>
+    </div>
+    ${actionRow()}
+    ${followups(['Show me a medallion bronze/silver/gold DLT example', 'How do I use Auto Loader in a DLT pipeline?', 'How does DLT differ from Databricks Jobs?', 'How do I add data quality constraints to DLT?'])}`,
+
+  ml: `
+    <div class="answer"><p>Here's a step-by-step guide to <strong>training and deploying a machine learning model</strong> on Databricks using MLflow.</p></div>
+
+    <div class="answer-section">
+      <div class="answer-h2"><span>Train and Deploy a Model on Databricks</span></div>
+      <div class="answer">
+        <p>There are three main parts:</p>
+        <ol>
+          <li><strong>Train your model and track it with MLflow</strong></li>
+          <li><strong>Register the model to Unity Catalog</strong></li>
+          <li><strong>Deploy it as a REST endpoint</strong></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 1: Train with MLflow Autologging</div>
+      <div class="answer"><p>MLflow is built into Databricks. Call <code>mlflow.autolog()</code> to automatically capture parameters, metrics, and the model artifact.</p></div>
+      ${codeBlock('python', `<span class="tok-kw">import</span> mlflow
+<span class="tok-kw">import</span> mlflow.sklearn
+<span class="tok-kw">from</span> sklearn.ensemble <span class="tok-kw">import</span> GradientBoostingClassifier
+<span class="tok-kw">from</span> sklearn.metrics <span class="tok-kw">import</span> roc_auc_score
+
+mlflow.<span class="tok-fn">autolog</span>()  <span class="tok-cm"># Logs params, metrics, and model automatically</span>
+
+<span class="tok-kw">with</span> mlflow.<span class="tok-fn">start_run</span>(run_name=<span class="tok-str">"gbm-v1"</span>):
+    model = <span class="tok-fn">GradientBoostingClassifier</span>(n_estimators=<span class="tok-str">200</span>, max_depth=<span class="tok-str">4</span>)
+    model.<span class="tok-fn">fit</span>(X_train, y_train)
+    auc = <span class="tok-fn">roc_auc_score</span>(y_test, model.<span class="tok-fn">predict_proba</span>(X_test)[:,<span class="tok-str">1</span>])
+    <span class="tok-fn">print</span>(<span class="tok-str">f"AUC: {auc:.3f}"</span>)`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 2: Register the Model to Unity Catalog</div>
+      <div class="answer">
+        <ol>
+          <li>In the <strong>Experiments</strong> tab, open your run</li>
+          <li>Click <strong>Register Model</strong></li>
+          <li>Choose a catalog, schema, and model name (e.g., <code>my_catalog.ml.churn_model</code>)</li>
+          <li>The model version is now tracked in the Model Registry</li>
+        </ol>
+        <p>Or register programmatically:</p>
+      </div>
+      ${codeBlock('python', `mlflow.<span class="tok-fn">set_registry_uri</span>(<span class="tok-str">"databricks-uc"</span>)
+
+<span class="tok-kw">with</span> mlflow.<span class="tok-fn">start_run</span>():
+    mlflow.sklearn.<span class="tok-fn">log_model</span>(
+        model,
+        artifact_path=<span class="tok-str">"model"</span>,
+        registered_model_name=<span class="tok-str">"my_catalog.ml.churn_model"</span>
+    )`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 3: Deploy as a Serving Endpoint</div>
+      <div class="answer">
+        <ol>
+          <li>Go to <strong>Serving</strong> in the left sidebar</li>
+          <li>Click <strong>Create Serving Endpoint</strong></li>
+          <li>Select your registered model and version</li>
+          <li>Configure compute size and scale-to-zero</li>
+          <li>Click <strong>Create</strong> — your REST endpoint is live in minutes</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer">
+        <p>If you'd like, I can also:</p>
+        <ul>
+          <li>Show how to use <strong>Feature Store</strong> with your model</li>
+          <li>Walk through <strong>hyperparameter tuning with Hyperopt</strong></li>
+          <li>Explain <strong>model monitoring and drift detection</strong></li>
+          <li>Show a <strong>LangChain / LLM deployment</strong> example</li>
+        </ul>
+        <p>What kind of model are you building?</p>
+      </div>
+    </div>
+    ${actionRow()}
+    ${followups(['How do I use Databricks Feature Store?', 'How do I do hyperparameter tuning with Hyperopt?', 'How do I monitor a deployed model for drift?', 'How do I deploy an LLM with Databricks Model Serving?'])}`,
+
+  sql: `
+    <div class="answer"><p>Here's a step-by-step guide to getting started with <strong>Databricks SQL</strong> and running your first queries.</p></div>
+
+    <div class="answer-section">
+      <div class="answer-h2"><span>Get Started with Databricks SQL</span></div>
+      <div class="answer">
+        <p>Databricks SQL (DBSQL) is a serverless SQL experience built on the Photon engine. There are two things to set up:</p>
+        <ol>
+          <li><strong>Create a SQL Warehouse (compute)</strong></li>
+          <li><strong>Run queries in the SQL Editor</strong></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">Step 1: Create a SQL Warehouse</div>
+      <div class="answer">
+        <ol>
+          <li>In the left sidebar, go to <strong>SQL → SQL Warehouses</strong></li>
+          <li>Click <strong>Create SQL Warehouse</strong></li>
+          <li>Choose <strong>Serverless</strong> for instant start and auto-suspend</li>
+          <li>Set cluster size based on your query complexity</li>
+          <li>Configure auto-stop after inactivity to save costs</li>
+          <li>Click <strong>Create</strong></li>
+        </ol>
+        <p>Copy the <strong>JDBC/ODBC connection string</strong> to connect BI tools like Tableau or Power BI.</p>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Step 2: Run Your First Query</div>
+      <div class="answer"><p>Open the <strong>SQL Editor</strong>, select your warehouse, pick a catalog and schema, then run:</p></div>
+      ${codeBlock('sql', `<span class="tok-cm">-- Explore available tables</span>
+<span class="tok-kw">SHOW TABLES IN</span> my_catalog.my_schema;
+
+<span class="tok-cm">-- Preview data</span>
+<span class="tok-kw">SELECT</span> * <span class="tok-kw">FROM</span> my_catalog.my_schema.sales_fact <span class="tok-kw">LIMIT</span> 100;
+
+<span class="tok-cm">-- Aggregate with window functions</span>
+<span class="tok-kw">SELECT</span>
+  region,
+  product_line,
+  <span class="tok-fn">SUM</span>(revenue)   <span class="tok-kw">AS</span> total_revenue,
+  <span class="tok-fn">RANK</span>() <span class="tok-kw">OVER</span> (<span class="tok-kw">PARTITION BY</span> region <span class="tok-kw">ORDER BY</span> <span class="tok-fn">SUM</span>(revenue) <span class="tok-kw">DESC</span>) <span class="tok-kw">AS</span> rank
+<span class="tok-kw">FROM</span> my_catalog.my_schema.sales_fact
+<span class="tok-kw">WHERE</span> order_date >= <span class="tok-str">'2025-01-01'</span>
+<span class="tok-kw">GROUP BY</span> region, product_line
+<span class="tok-kw">ORDER BY</span> total_revenue <span class="tok-kw">DESC</span>
+<span class="tok-kw">LIMIT</span> 50;`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Create an AI/BI Dashboard</div>
+      <div class="answer">
+        <ol>
+          <li>Save your query in the SQL Editor</li>
+          <li>Click <strong>New Dashboard</strong> from the sidebar</li>
+          <li>Add your saved query as a data source</li>
+          <li>Choose a visualization type (bar, line, table, etc.)</li>
+          <li>Share with teammates — no cluster access required</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer">
+        <p>If you'd like, I can also:</p>
+        <ul>
+          <li>Show how to <strong>connect Tableau or Power BI</strong> to Databricks SQL</li>
+          <li>Explain <strong>query optimization with Photon</strong></li>
+          <li>Walk through <strong>setting up SQL Alerts</strong></li>
+          <li>Show how to use <strong>Databricks AI Functions</strong> in SQL</li>
+        </ul>
+        <p>What are you trying to analyze?</p>
+      </div>
+    </div>
+    ${actionRow()}
+    ${followups(['How do I connect Tableau to Databricks SQL?', 'How do I optimize slow SQL queries in Databricks?', 'How do I set up a SQL Alert?', 'How do I use AI functions in Databricks SQL?'])}`,
+
+  autoloader: `
+    <div class="answer"><p>Here's how <strong>Auto Loader</strong> works in Databricks and how to use it to incrementally ingest files from cloud storage.</p></div>
+
+    <div class="answer-section">
+      <div class="answer-h2"><span>How Auto Loader Works</span></div>
+      <div class="answer">
+        <p>Auto Loader (<code>cloudFiles</code>) is Databricks' built-in file ingestion mechanism. It monitors a cloud storage path and processes new files incrementally — without you having to track what's been processed.</p>
+        <ol>
+          <li><strong>Detects new files</strong> in S3, ADLS, or GCS automatically</li>
+          <li><strong>Scales to billions of files</strong> using file notification or directory listing mode</li>
+          <li><strong>Exactly-once processing</strong> via checkpointing</li>
+          <li><strong>Schema inference and evolution</strong> built in</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Basic Auto Loader Example (Python)</div>
+      <div class="answer"><p>Use <code>spark.readStream.format("cloudFiles")</code> to start streaming from a cloud path:</p></div>
+      ${codeBlock('python', `df = (spark.readStream
+    .<span class="tok-fn">format</span>(<span class="tok-str">"cloudFiles"</span>)
+    .<span class="tok-fn">option</span>(<span class="tok-str">"cloudFiles.format"</span>, <span class="tok-str">"json"</span>)       <span class="tok-cm"># file format: json, csv, parquet, etc.</span>
+    .<span class="tok-fn">option</span>(<span class="tok-str">"cloudFiles.schemaLocation"</span>, <span class="tok-str">"/checkpoints/schema"</span>)
+    .<span class="tok-fn">load</span>(<span class="tok-str">"s3://my-bucket/landing/events/"</span>)
+)
+
+<span class="tok-cm"># Write to a Delta table with checkpointing</span>
+(df.writeStream
+    .<span class="tok-fn">format</span>(<span class="tok-str">"delta"</span>)
+    .<span class="tok-fn">option</span>(<span class="tok-str">"checkpointLocation"</span>, <span class="tok-str">"/checkpoints/events"</span>)
+    .<span class="tok-fn">trigger</span>(availableNow=<span class="tok-kw">True</span>)   <span class="tok-cm"># process all backlog then stop</span>
+    .<span class="tok-fn">toTable</span>(<span class="tok-str">"my_catalog.bronze.events"</span>)
+)`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">✅ Auto Loader Inside a DLT Pipeline</div>
+      <div class="answer"><p>Auto Loader is the recommended ingestion method inside Delta Live Tables:</p></div>
+      ${codeBlock('python', `<span class="tok-kw">import</span> dlt
+
+<span class="tok-dec">@dlt.table(</span>
+    <span class="tok-str">comment="Bronze: raw events from S3"</span>,
+    table_properties={<span class="tok-str">"quality"</span>: <span class="tok-str">"bronze"</span>}
+<span class="tok-dec">)</span>
+<span class="tok-kw">def</span> <span class="tok-fn">bronze_events</span>():
+    <span class="tok-kw">return</span> (
+        spark.readStream
+            .<span class="tok-fn">format</span>(<span class="tok-str">"cloudFiles"</span>)
+            .<span class="tok-fn">option</span>(<span class="tok-str">"cloudFiles.format"</span>, <span class="tok-str">"json"</span>)
+            .<span class="tok-fn">option</span>(<span class="tok-str">"cloudFiles.schemaLocation"</span>, <span class="tok-str">"/dlt/schema/events"</span>)
+            .<span class="tok-fn">load</span>(<span class="tok-str">"s3://my-bucket/landing/events/"</span>)
+    )`)}
+    </div>
+
+    <div class="answer-section">
+      <div class="answer-h3">File Notification vs. Directory Listing</div>
+      <div class="answer">
+        <p>Auto Loader supports two detection modes — choose based on your scale:</p>
+        <ol>
+          <li><strong>Directory listing</strong> (default) — lists the path periodically. Simple, no setup needed. Good for up to millions of files.</li>
+          <li><strong>File notification</strong> — uses cloud events (SNS+SQS on AWS, Event Grid on Azure) for near-real-time detection. Best for high-volume or latency-sensitive pipelines.</li>
+        </ol>
+        <p>Enable file notification mode with: <code>.option("cloudFiles.useNotifications", "true")</code></p>
+      </div>
+    </div>
+
+    <div class="answer-section">
+      <div class="answer">
+        <p>If you'd like, I can also:</p>
+        <ul>
+          <li>Show how to handle <strong>schema evolution</strong> with Auto Loader</li>
+          <li>Explain <strong>rescue data</strong> for handling malformed records</li>
+          <li>Walk through setting up <strong>file notification mode on AWS</strong></li>
+          <li>Show a full <strong>medallion pipeline using Auto Loader + DLT</strong></li>
+        </ul>
+        <p>What kind of data are you ingesting?</p>
+      </div>
+    </div>
+    ${actionRow()}
+    ${followups(['How do I handle schema evolution with Auto Loader?', 'How do I set up file notification mode on AWS?', 'What is rescue data in Auto Loader?', 'Show me a full medallion pipeline with Auto Loader and DLT'])}`
+};
+
+function getResponse(q) {
+  const l = q.toLowerCase();
+  if (l.includes('auto loader') || l.includes('autoloader') || l.includes('cloud_files') || l.includes('cloudfiles')) return R.autoloader;
+  if (l.includes('unity') || l.includes('catalog') || l.includes('governance')) return R.unity;
+  if (l.includes('delta live') || l.includes('dlt') || l.includes('pipeline') || l.includes('etl')) return R.delta;
+  if (l.includes('ml') || l.includes('machine') || l.includes('model') || l.includes('mlflow') || l.includes('deploy')) return R.ml;
+  if (l.includes('sql') || l.includes('analytics') || l.includes('warehouse') || l.includes('query')) return R.sql;
+  return R.default;
+}
+
+// ── History ──
+let history = [];
+let activeId = null;
+
+function formatDate(d) {
+  return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`;
+}
+
+function addToHistory(question) {
+  const id = Date.now();
+  history.unshift({ id, question, ts: new Date() });
+  activeId = id;
+  renderSidebar();
+  return id;
+}
+
+function renderSidebar() {
+  const list = document.getElementById('sidebarList');
+  if (!history.length) { list.innerHTML = ''; return; }
+  list.innerHTML = history.map(item => `
+    <div class="sidebar-item ${item.id === activeId ? 'active' : ''}" onclick="switchToItem(${item.id})">
+      <div class="sidebar-item-q">${esc(item.question)}</div>
+      <div class="sidebar-item-date">${formatDate(item.ts)}</div>
+    </div>`).join('');
+}
+
+function switchToItem(id) {
+  activeId = id;
+  renderSidebar();
+  const item = history.find(h => h.id === id);
+  if (!item) return;
+  document.getElementById('msgsInner').innerHTML = '';
+  addMsg('user', item.question);
+  showTyping();
+  setTimeout(() => { hideTyping(); addMsg('assistant', getResponse(item.question)); }, 800);
+}
+
+function startNewChat() {
+  document.getElementById('msgsInner').innerHTML = '';
+  activeId = null;
+  renderSidebar();
+  document.getElementById('chatInput').focus();
+}
+
+// ── Navigation ──
+function fillAndSend(t) {
+  // Reset to search mode so home content is visible briefly before transition
+  setMode('search');
+  document.getElementById('homeInput').value = t;
+  sendFromHome();
+}
+function handleHomeKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendFromHome(); } }
+function handleChatKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendFromChat(); } }
+
+function sendFromHome() {
+  const v = document.getElementById('homeInput').value.trim();
+  if (!v) return;
+  document.getElementById('homeInput').value = '';
+  openChat(v);
+}
+
+function sendFromChat() {
+  const v = document.getElementById('chatInput').value.trim();
+  if (!v) return;
+  addToHistory(v);
+  addMsg('user', v);
+  document.getElementById('chatInput').value = '';
+  showTyping();
+  setTimeout(() => { hideTyping(); addMsg('assistant', getResponse(v)); }, 1400);
+}
+
+function openChat(query) {
+  document.getElementById('msgsInner').innerHTML = '';
+  document.getElementById('homeView').classList.add('exiting');
+  document.getElementById('chatView').classList.add('visible');
+  setTimeout(() => { document.getElementById('chatSidebar').classList.add('visible'); }, 60);
+  addToHistory(query);
+  addMsg('user', query);
+  showTyping();
+  setTimeout(() => { hideTyping(); addMsg('assistant', getResponse(query)); }, 1600);
+}
+
+function showHome() {
+  document.getElementById('chatView').classList.remove('visible');
+  document.getElementById('chatSidebar').classList.remove('visible');
+  document.getElementById('homeView').classList.remove('exiting');
+  // Reset to search mode when returning home
+  setMode('search');
+}
+
+// ── Messages ──
+let typingEl = null;
+
+function showTyping() {
+  const inner = document.getElementById('msgsInner');
+  typingEl = document.createElement('div');
+  typingEl.className = 'msg-ai';
+  typingEl.innerHTML = `<div class="ai-badge">AI</div><div class="ai-content"><div class="typing-row"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  inner.appendChild(typingEl);
+  scrollBottom();
+}
+function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+
+function addMsg(role, content) {
+  const inner = document.getElementById('msgsInner');
+  const div = document.createElement('div');
+  if (role === 'user') {
+    div.className = 'msg-user-wrap';
+    div.innerHTML = `<div class="msg-user">${esc(content)}</div>`;
+  } else {
+    div.className = 'msg-ai';
+    div.innerHTML = `<div class="ai-badge">AI</div><div class="ai-content">${content}</div>`;
+  }
+  inner.appendChild(div);
+  scrollBottom();
+}
+
+function sendFollowup(q) {
+  document.getElementById('chatInput').value = q;
+  sendFromChat();
+}
+
+function scrollBottom() { const el = document.getElementById('chatMessages'); el.scrollTop = el.scrollHeight; }
+function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.innerHTML = `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Copied!`;
+    setTimeout(() => { btn.innerHTML = `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy code`; }, 2000);
+  });
+}
+</script>
+  <!-- ═══ SIGNUP VIEW ═══ -->
+  <div class="signup-view" id="signupView">
+    <!-- Left panel -->
+    <div class="signup-left">
+      <div class="signup-left-inner">
+        <h1>Get started with Databricks</h1>
+        <p class="signup-sub">Build AI with all your data in one place</p>
+        <ul class="signup-checklist">
+          <li><span class="signup-check">✓</span> Get instant access to the Data Intelligence Platform</li>
+          <li><span class="signup-check">✓</span> Ingest and prepare data with automated workflows</li>
+          <li><span class="signup-check">✓</span> Build high-quality Generative AI applications</li>
+          <li><span class="signup-check">✓</span> Query your data with common language</li>
+        </ul>
+        <div class="signup-trusted">
+          <div class="signup-trusted-label">Trusted by</div>
+          <div class="signup-logos">
+            <span class="signup-logo-text" style="font-family:serif;font-weight:700;font-size:13px;letter-spacing:1px;">MICHELIN</span>
+            <span class="signup-logo-text" style="font-size:13px;font-weight:600;">□ Square</span>
+            <span class="signup-logo-text" style="font-family:serif;font-style:italic;font-size:15px;">Walgreens</span>
+            <span class="signup-logo-text" style="font-size:12px;font-weight:500;">⊙ Mercedes Benz</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Right panel -->
+    <div class="signup-right">
+      <button class="signup-close" onclick="hideSignup()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="signup-form-wrap">
+        <!-- Logo -->
+        <div class="signup-logo">
+          <svg width="26" height="22" viewBox="0 0 56 48" fill="none">
+            <polygon points="28,0 56,12 28,24 0,12" fill="#FF3621"/>
+            <polygon points="0,18 28,30 56,18 56,24 28,36 0,24" fill="#FF3621"/>
+            <polygon points="0,30 28,42 56,30 56,36 28,48 0,36" fill="#FF3621" opacity="0.55"/>
+          </svg>
+          <span>databricks</span>
+        </div>
+        <div class="signup-card">
+          <h2>Sign up</h2>
+          <p class="signup-tagline">Get started for free. No credit card required.</p>
+          <!-- Social buttons -->
+          <button class="signup-social-btn">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M47.5 24.6c0-1.6-.1-3.1-.4-4.6H24v8.7h13.2c-.6 3-2.3 5.5-4.9 7.2v6h7.9c4.6-4.2 7.3-10.5 7.3-17.3z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.2 16-5.9l-7.9-6c-2.2 1.5-5 2.3-8.1 2.3-6.2 0-11.5-4.2-13.4-9.9H2.4v6.2C6.4 42.6 14.7 48 24 48z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.5-.8-3.1-.8-4.5s.3-3 .8-4.5v-6.2H2.4C.9 16.5 0 20.1 0 24s.9 7.5 2.4 10.7l8.2-6.2z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.9 2.3 30.4 0 24 0 14.7 0 6.4 5.4 2.4 13.3l8.2 6.2C12.5 13.7 17.8 9.5 24 9.5z"/></svg>
+            Continue with Google
+          </button>
+          <button class="signup-social-btn">
+            <svg width="18" height="18" viewBox="0 0 21 21"><rect width="10" height="10" fill="#F25022"/><rect x="11" width="10" height="10" fill="#7FBA00"/><rect y="11" width="10" height="10" fill="#00A4EF"/><rect x="11" y="11" width="10" height="10" fill="#FFB900"/></svg>
+            Continue with Microsoft
+          </button>
+          <div class="signup-or"><span>or</span></div>
+          <input class="signup-input" type="email" placeholder="Email">
+          <p class="signup-legal">By continuing, you agree to Databricks' <a href="#" style="color:#1B69D4;">Privacy Notice</a> and corporate email sharing terms ⓘ</p>
+          <button class="signup-submit">Continue with email</button>
+        </div>
+        <p class="signup-login">Already using Databricks? <a href="#" style="color:#1B69D4;">Log in</a></p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
